@@ -1,8 +1,8 @@
 # Ceiling v1.2 for N.I.N.A. 3.2
 
-`Ceiling` is a N.I.N.A. Advanced Sequencer condition that stops further
-iterations of a container when the telescope points above a user-defined
-Alt/Az ceiling. It is intended for convenience limits such as a balcony roof,
+`Ceiling` is a N.I.N.A. Advanced Sequencer condition named **Altitude Below Ceiling**
+that stops further iterations of a container when the telescope points above a
+user-defined Alt/Az ceiling. It is intended for convenience limits such as a balcony roof,
 not as a mechanical or personnel-safety interlock.
 
 ## New in v1.2: time-to-ceiling estimate
@@ -13,11 +13,18 @@ The condition now shows:
 - the interpolated ceiling altitude at the current azimuth;
 - estimated time remaining to the next ceiling crossing;
 - predicted local crossing time;
-- predicted crossing azimuth and altitude;
-- the prediction method, tracking mode, and coordinate source.
+- predicted crossing azimuth and altitude.
 
 A `Refresh ETA` button recalculates the estimate immediately. The estimate is
-also refreshed every time N.I.N.A. evaluates the sequence condition.
+also refreshed every time N.I.N.A. evaluates the sequence condition. When a
+crossing is predicted, the sequencer displays it in the compact form:
+
+```text
+Estimated: Alt 61.0° Az 112.1° at 23:57:31 (in 00:08:42)
+```
+
+Prediction method, tracking mode, and coordinate source are retained only in
+`DEBUG` logging and are not shown in the sequencer UI.
 
 ### Sidereal / King tracking
 
@@ -68,6 +75,12 @@ crossing enters the configured lead time (10 minutes by default). Repeated
 condition evaluations do not produce repeated warnings for the same predicted
 crossing.
 
+The warning text is formatted as:
+
+```text
+Ceiling (Alt 61.0° Az 112.1°) expected at 23:57:31 (in 00:08:42)
+```
+
 The pre-warning does not stop or alter the sequence. The existing ceiling
 condition remains responsible for stopping the container once the actual
 measured position is above the ceiling.
@@ -92,8 +105,8 @@ are logged at `INFO` level.
 Example debug output:
 
 ```text
-CeilingCondition check: Source=ITelescopeMediator, Az=110.77°, Alt=60.13°, Ceiling=61.00°, Points=19, IsAboveCeiling=False
-CeilingCondition estimate: ETA=00:08:42, Crossing=2026-09-25 23:57:31, Az=112.14°, Alt=61.00°, Method=sidereal sky-path model, Tracking=Sidereal
+CeilingCondition check: Source=ITelescopeMediator, Alt=60.13°, Az=110.77°, Ceiling=61.00°, Points=19, IsAboveCeiling=False
+CeilingCondition estimate: ETA=00:08:42, Crossing=2026-09-25 23:57:31, Alt=61.00°, Az=112.14°, Method=sidereal sky-path model, Tracking=Sidereal
 ```
 
 ## Boundary file
@@ -148,7 +161,7 @@ A successful Windows build copies `Ceiling.dll` (and the optional PDB) to:
 
 Close N.I.N.A. before rebuilding if the existing DLL is locked.
 
-## Binary
+## Manual installation of the binary
 
 A pre-built binary is also available: [Ceiling.dll](bin\Release\net8.0-windows7.0\Ceiling.dll). Copy this to 
 

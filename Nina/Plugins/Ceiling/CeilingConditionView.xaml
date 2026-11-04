@@ -82,12 +82,6 @@
                                Margin="0,2,0,0"
                                TextWrapping="Wrap" />
 
-                    <TextBlock Text="{Binding PredictionMethodText}"
-                               Margin="0,1,0,0"
-                               Opacity="0.7"
-                               FontSize="11"
-                               TextWrapping="Wrap" />
-
                 </StackPanel>
             </nina:SequenceBlockView.SequenceItemContent>
         </nina:SequenceBlockView>

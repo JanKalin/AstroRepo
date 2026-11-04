@@ -365,7 +365,7 @@ namespace Ceiling
     }
 
     [Export(typeof(ISequenceCondition))]
-    [ExportMetadata("Name", "Altitude Above Ceiling Limit")]
+    [ExportMetadata("Name", "Altitude Below Ceiling")]
     [ExportMetadata("Description", "Stops further container iterations when telescope coordinates cross above a custom ceiling limit.")]
     [ExportMetadata("Icon", "CeilingLimitSvg")]
     [ExportMetadata("Category", "Loop Condition")]
@@ -391,8 +391,7 @@ namespace Ceiling
         private double _advanceWarningMinutes = 10.0;
 
         private string _currentPositionText = "Current: unavailable";
-        private string _ceilingEstimateText = "Estimated ceiling: not calculated";
-        private string _predictionMethodText = string.Empty;
+        private string _ceilingEstimateText = "Estimated: not calculated";
 
         private MotionSample? _olderMotionSample;
         private MotionSample? _newerMotionSample;
@@ -442,26 +441,12 @@ namespace Ceiling
             }
         }
 
-        [JsonIgnore]
-        public string PredictionMethodText
-        {
-            get => _predictionMethodText;
-            private set
-            {
-                if (_predictionMethodText != value)
-                {
-                    _predictionMethodText = value;
-                    RaisePropertyChanged();
-                }
-            }
-        }
-
         [ImportingConstructor]
         public CeilingCondition(ITelescopeMediator telescopeMediator)
         {
             _telescopeMediator = telescopeMediator;
 
-            Name = "Altitude Above Ceiling Limit";
+            Name = "Altitude Below Ceiling";
 
             if (Application.Current?.TryFindResource("CeilingLimitSvg") is GeometryGroup geometryGroup)
             {
@@ -1083,7 +1068,7 @@ namespace Ceiling
                 points);
 
             CurrentPositionText =
-                $"Current: Az {currentAzimuth:F1}°   Alt {currentAltitude:F1}°   " +
+                $"Current: Alt {currentAltitude:F1}°   Az {currentAzimuth:F1}°   " +
                 $"Ceiling {currentCeiling:F1}°";
 
             UpdateMotionSamples(currentAzimuth, currentAltitude);
@@ -1096,41 +1081,37 @@ namespace Ceiling
 
             if (!prediction.Available)
             {
-                CeilingEstimateText = $"Estimated ceiling: unavailable — {prediction.Reason}";
-                PredictionMethodText = $"Source: {coordinateSource}";
+                CeilingEstimateText = $"Estimated: unavailable — {prediction.Reason}";
                 _advanceWarningForCrossingLocal = null;
                 return;
             }
 
             if (prediction.AlreadyAbove)
             {
-                CeilingEstimateText = "Estimated ceiling: reached";
-                PredictionMethodText = $"Source: {coordinateSource}";
+                CeilingEstimateText = "Estimated: reached";
                 return;
             }
 
             if (!prediction.HasCrossing)
             {
-                CeilingEstimateText = $"Estimated ceiling: {prediction.Reason}";
-                PredictionMethodText = $"Model: {prediction.Method}; source: {coordinateSource}";
+                CeilingEstimateText = $"Estimated: {prediction.Reason}";
                 _advanceWarningForCrossingLocal = null;
                 return;
             }
 
             CeilingEstimateText =
-                $"Estimated ceiling: {FormatDuration(prediction.TimeToCrossing)} " +
-                $"({prediction.CrossingTimeLocal:HH:mm:ss})   " +
-                $"Az {prediction.CrossingAzimuth:F1}° / Alt {prediction.CrossingAltitude:F1}°";
+                $"Estimated: Alt {prediction.CrossingAltitude:F1}° " +
+                $"Az {prediction.CrossingAzimuth:F1}° " +
+                $"at {prediction.CrossingTimeLocal:HH:mm:ss} " +
+                $"(in {FormatDuration(prediction.TimeToCrossing)})";
 
             string trackingMode = telescopeInfo == null ? "unknown" : GetTrackingModeName(telescopeInfo);
-            PredictionMethodText =
-                $"Model: {prediction.Method}; tracking: {trackingMode}; source: {coordinateSource}";
 
             Logger.Debug(
                 $"CeilingCondition estimate: ETA={prediction.TimeToCrossing}, " +
                 $"Crossing={prediction.CrossingTimeLocal:yyyy-MM-dd HH:mm:ss}, " +
-                $"Az={prediction.CrossingAzimuth:F2}°, Alt={prediction.CrossingAltitude:F2}°, " +
-                $"Method={prediction.Method}, Tracking={trackingMode}");
+                $"Alt={prediction.CrossingAltitude:F2}°, Az={prediction.CrossingAzimuth:F2}°, " +
+                $"Method={prediction.Method}, Tracking={trackingMode}, Source={coordinateSource}");
 
             if (allowAdvanceWarning)
             {
@@ -1174,9 +1155,9 @@ namespace Ceiling
             }
 
             string message =
-                $"Ceiling expected in {FormatDuration(prediction.TimeToCrossing)} " +
-                $"at {prediction.CrossingTimeLocal:HH:mm:ss} " +
-                $"(Az {prediction.CrossingAzimuth:F1}°, Alt {prediction.CrossingAltitude:F1}°).";
+                $"Ceiling (Alt {prediction.CrossingAltitude:F1}° Az {prediction.CrossingAzimuth:F1}°) " +
+                $"expected at {prediction.CrossingTimeLocal:HH:mm:ss} " +
+                $"(in {FormatDuration(prediction.TimeToCrossing)})";
 
             Logger.Info($"CeilingCondition: {message}");
             Notification.ShowWarning(message);
@@ -1191,8 +1172,7 @@ namespace Ceiling
             {
                 CurrentPositionText = "Current: unavailable";
                 CeilingEstimateText =
-                    $"Estimated ceiling: unavailable — {fileError ?? "invalid boundary"}";
-                PredictionMethodText = string.Empty;
+                    $"Estimated: unavailable — {fileError ?? "invalid boundary"}";
                 return;
             }
 
@@ -1203,8 +1183,7 @@ namespace Ceiling
                     out TelescopeInfo? telescopeInfo))
             {
                 CurrentPositionText = "Current: telescope unavailable";
-                CeilingEstimateText = "Estimated ceiling: unavailable — telescope coordinates not resolved";
-                PredictionMethodText = string.Empty;
+                CeilingEstimateText = "Estimated: unavailable — telescope coordinates not resolved";
                 return;
             }
 
@@ -1219,13 +1198,8 @@ namespace Ceiling
 
         private static string FormatDuration(TimeSpan time)
         {
-            if (time.TotalHours >= 1.0)
-            {
-                int hours = (int)Math.Floor(time.TotalHours);
-                return $"{hours:00}:{time.Minutes:00}:{time.Seconds:00}";
-            }
-
-            return $"{time.Minutes:00}:{time.Seconds:00}";
+            int hours = (int)Math.Floor(time.TotalHours);
+            return $"{hours:00}:{time.Minutes:00}:{time.Seconds:00}";
         }
 
         public bool Validate()
@@ -1304,7 +1278,7 @@ namespace Ceiling
 
             Logger.Debug(
                 $"CeilingCondition check: Source={coordinateSource}, " +
-                $"Az={currentAzimuth:F2}°, Alt={currentAltitude:F2}°, " +
+                $"Alt={currentAltitude:F2}°, Az={currentAzimuth:F2}°, " +
                 $"Ceiling={ceilingAltitude:F2}°, Points={points.Count}, " +
                 $"IsAboveCeiling={isAbove}");
 
