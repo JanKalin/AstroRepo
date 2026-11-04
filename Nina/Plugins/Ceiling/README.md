@@ -148,6 +148,16 @@ A successful Windows build copies `Ceiling.dll` (and the optional PDB) to:
 
 Close N.I.N.A. before rebuilding if the existing DLL is locked.
 
+## Binary
+
+A pre-built binary is also available: [Ceiling.dll](bin\Release\net8.0-windows7.0\Ceiling.dll). Copy this to 
+
+```text
+%LOCALAPPDATA%\NINA\Plugins\3.0.0\Ceiling\
+```
+
+restart N.I.N.A. and the plugin should be available.
+
 ## Version compatibility
 
 - Assembly version: `1.2.0.0`
