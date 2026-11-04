@@ -1,0 +1,181 @@
+\documentclass[twocolumn,a4paper]{article}
+
+% !TeX spellcheck = sl_SL
+
+\def\Letnik{XXVII}
+\def\Stevilka{321}
+\def\Mesec{Oktober}
+\def\MesecIntegerDvomestni{10}
+\def\Leto{2026}
+
+
+\input{\Leto-\MesecIntegerDvomestni-JamPreambula.tex}
+
+
+\begin{document}
+\begin{sloppy}
+
+\pagestyle{empty}
+
+\maketitle
+
+\thispagestyle{empty}
+
+{\begin{figure*}[t]
+  \begin{center}
+    \begin{tabular}{l}
+        \begin{minipage}{\textwidth}
+            \parindent 1pc
+
+            \centerline{\LARGE \bf V A B I L O}
+
+
+                Vabimo vas na redni mesečni sestanek Astronomskega društva Javornik, ki
+                bo v torek 20. oktobra 2026 ob 18.00 uri. Sestanek bo potekal v
+                prostorih Fakultete za matematiko in fiziko Univerze v Ljubljani na
+                Jadranski cesti 19 v predavalnici F3 (prvo nadstropje). Hkrati se bo
+                sestanka mogoče udeležiti tudi daljavo prek povezave
+                \url{https://private.vid.arnes.si/rxdq-4sdw-8qh7}.
+
+                \medskip
+    
+                Ogledali si bomo prispevek o tem, zakaj vesolje sploh obstaja, ter
+                spoznali odgovore in hipoteze, ki so jih do zdaj predlagali znanstveniki
+                in filozofi.
+
+                \begin{center}
+                    \includegraphics*[width=0.5\columnwidth]{\Leto-\MesecIntegerDvomestni-Sestanek-Video.jpg}
+                \end{center}
+
+                Prispevek najdete na povezavi: \url{https://www.youtube.com/watch?v=xasKLz_ImUI}
+
+                \medskip
+
+                Vabljeni!
+
+                \medskip
+                {\em Bernard \v{Z}enko}
+
+                \medskip
+           
+                Dodatne informacije o tem in preteklih predavanjih najdete na
+                \url{http://www.adj.si/MesecniSestanki/}
+
+        \end{minipage}\\
+    \end{tabular}
+  \end{center}
+  {\color{AdjBlue}\noindent\rule{\textwidth}{1mm}}\\
+\end{figure*}
+}
+
+\newcommand{\nina}{N.I.N.A.\@\xspace}
+
+\large
+
+\Naslov{Premostitev omejitev \nina za mestno astrofotografijo I.}{Jan Kalin}
+
+Letos spomladi sem se navdušil nad astrofotografijo. 99\% fotografiranja sem opravil z domačega balkona, kar sicer pomeni precej večje udobje pri nabiranju znanja in rutine, ima pa poleg svetlobnega onesnaženja eno veliko pomanjkljivost: omejeno vidno polje.
+
+Konkretno, z mojega balkona je vidno nebo med azimutoma \unit{33^o} in \unit{208^o}, spodnja meja so hiše in drevesa, v nasprotju s fotografiranjem na odprtem pa tudi žleb na robu strehe.
+
+\Podnaslov{Omejitve \nina}
+
+Za kontrolo nosilca in kamere uporabljam aplikacijo \nina,  \url{https://nighttime-imaging.eu/}, ki ima možnost uporabe datoteke tipa \texttt{.hrz}, v vrsticah katere so navedeni pari (azimut, višina) in ki jih \nina uporabiti za konstrukcijo spodnje meje vidljivosti. Vendar sta prisotni dve pomanjkljivosti.
+
+Določanje parov (azimut, višina) je z uporabo ekvatorialnega nosilca za teleskop neprikladna, saj sta za spremembo enega izmed teh potrebni spremembi v rektascenziji in deklinaciji, včasih v ne-intuitivni kombinaciji. Bolj sitno je, da \nina nima vgrajenega mehanizma za omejitev pogleda navzgor.
+
+Za omilitev sem razvil dva pripomočka, od katerih bo prvi predstavljen v tem tekstu.
+
+\Podnaslov{Pripomoček za določanje obzorja}
+
+Python skripta \path{make_horizon.py} pomaga pri določanju obzorja tako, da omogoči kontrolo ekvatorialnega nosilca z uporabo horizontalnih koordinat. Testirana je bila z nosilcem ZWO AM5N, na voljo pa je v \url{https://github.com/JanKalin/AstroRepo/tree/main/Python/horizon}.
+
+Skripta deluje v Windows okolju. Na PC-ju mora seveda biti inštaliran moderen Python, poleg tega pa se Python paket \texttt{win32com}, ki omogoča kontrolo nosilca preko standarda ASCOM.
+
+In, ne nazadnje, dobro je na nosilcu imeti montirano teleskop in kamero, priklopljeno na PC in tam zagnati aplikacijo, ki na zaslonu prikazuje trenutno sliko s kamere. Lahko pa se uporablja iskalo z rdečo piko ali kak drug način določanja orientacije nosilca.
+
+V interaktivnem načinu delovanja skripte se odpre okno, ki pričakuje ukaze, zaključene s pritiskom na \texttt{<Enter>}. Z ukazi je možno:
+
+\begin{itemize}
+	\item povečati ali zmanjšati višino ali azimut za en ali pet korakov
+	\item nastaviti korak --- privzet je \unit{2^o}
+	\item dodati trenutno smer v datoteko tipa \texttt{.hrz}
+\end{itemize}
+
+Določanje obzorja postane s tem pripomočkom precej preprosto.
+
+Po končanem postopku je smiselno v datoteko ročno dodati še začetni in končni par (32, 90) in (209, 90), eno ločno stopinjo pred in po dejanskima mejama azimuta vidnega območja. Ko v \nina vklopiš prikazovanje obzorja, se tedaj na diagramu pojavita navpični črti, ki jasno določita območje vidljivosti objekta, npr., M33.
+
+{\center \hfill\includegraphics[width=0.33\columnwidth]{floor.png}\hfill}
+
+Pri uporabi pripomočka za določanje zgornje meje, je koristno biti konzervativen in usmeriti teleskop nekaj stopinj nižje od žleba, saj odboj svetlobe od svetlega žleba lahko pokvari sliko še preden žleb dejansko pride v kader.
+
+Naslednjič pa o vtičniku za \nina, ki omogoča avtomatsko ustavitev snemanja preden teleskop ``zagleda'' streho, pa še nekaj malega o ``vibecoding''.
+
+\Podpis{Jan Kalin}
+
+\normalsize
+
+\LociloMedPrispevki
+
+
+
+
+\Naslov{Efemeride oktober 2026}{Ur\v{s}ka Pajer}
+
+\EfemerideZIT
+
+\begin{center}
+  \begin{tabular}{|c|r|r|r|r|c|}
+    \hline
+              & \mc{2}{c|}{Sonce} &  \mc{2}{c|}{Luna} &         \\ \hline
+       datum  &   vzhod &   zahod &   vzhod &   zahod & \v{c}as \\ \hline \hline
+       01.10. &   07:00 &   18:42 &   21:03 &   13:00 & CEST    \\
+       05.10. &   07:05 &   18:35 &   00:36 &   16:19 & CEST    \\
+       10.10. &   07:12 &   18:25 &   06:56 &   17:59 & CEST    \\
+       15.10. &   07:19 &   18:16 &   12:40 &   20:30 & CEST    \\
+       20.10. &   07:26 &   18:07 &   15:40 &   00:37 & CEST    \\
+       25.10. &   06:32 &   16:59 &   16:15 &   05:37 & CET     \\
+       30.10. &   06:40 &   16:51 &   20:07 &   11:59 & CET     \\
+    \hline
+  \end{tabular}
+\end{center}
+
+\noindent Planeti:
+\bl
+  \li {\bf Merkur} oktobra ni viden.
+  \li {\bf Venera} oktobra ni vidna.
+  \li {\bf Mars} na začetku meseca vzhaja okoli enih, konec meseca pa ob pol polnoči. Najdemo ga v ozvezdju Raka.
+  \li {\bf Jupiter} v ozvezdju Leva sprva vzhaja nekaj pred tretjo, konec meseca pa je na nebu kmalu po polnoči.
+  \li {\bf Saturn} je sprva viden vso noč, konec meseca pa zahaja okol pol petih. Nahaja se v ozvezdju Rib.
+  \li {\bf Uran} na začetku oktobra vzhaja okoli devetih, konec meseca pa je v ozvezdju Bika na nebu vso noč.
+\el
+
+Časi, podani za konec meseca, že upoštevajo premik ure.
+
+V noči s 24.\ na 25.\ oktober premaknemo kazalce za eno uro nazaj.
+
+
+\PodpisUrska
+
+\LociloMedPrispevki
+
+
+\vfill
+
+\CFP
+
+\vfill
+
+\smallskip
+
+\LociloMedPrispevki
+
+\smallskip
+
+\Kolofon
+
+\thispagestyle{empty}
+\end{sloppy}
+\end{document}
+

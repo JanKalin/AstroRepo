@@ -1,0 +1,167 @@
+\documentclass[twocolumn,a4paper]{article}
+
+% !TeX spellcheck = sl_SL
+
+\def\Letnik{XXVII}
+\def\Stevilka{321}
+\def\Mesec{Oktober}
+\def\MesecIntegerDvomestni{10}
+\def\Leto{2026}
+
+
+\input{\Leto-\MesecIntegerDvomestni-JamPreambula.tex}
+
+
+\begin{document}
+\begin{sloppy}
+
+\pagestyle{empty}
+
+\maketitle
+
+\thispagestyle{empty}
+
+{\begin{figure*}[t]
+  \begin{center}
+    \begin{tabular}{l}
+        \begin{minipage}{\textwidth}
+            \parindent 1pc
+
+            \centerline{\LARGE \bf V A B I L O}
+
+
+                Vabimo vas na redni mesečni sestanek Astronomskega društva Javornik, ki
+                bo v torek 20. oktobra 2026 ob 18.00 uri. Sestanek bo potekal v
+                prostorih Fakultete za matematiko in fiziko Univerze v Ljubljani na
+                Jadranski cesti 19 v predavalnici F3 (prvo nadstropje). Hkrati se bo
+                sestanka mogoče udeležiti tudi daljavo prek povezave
+                \url{https://private.vid.arnes.si/rxdq-4sdw-8qh7}.
+
+                \medskip
+    
+                Ogledali si bomo prispevek o tem, zakaj vesolje sploh obstaja, ter
+                spoznali odgovore in hipoteze, ki so jih do zdaj predlagali znanstveniki
+                in filozofi.
+
+                \begin{center}
+                    \includegraphics*[width=0.5\columnwidth]{\Leto-\MesecIntegerDvomestni-Sestanek-Video.jpg}
+                \end{center}
+
+                Prispevek najdete na povezavi: \url{https://www.youtube.com/watch?v=xasKLz_ImUI}
+
+                \medskip
+
+                Vabljeni!
+
+                \medskip
+                {\em Bernard \v{Z}enko}
+
+                \medskip
+           
+                Dodatne informacije o tem in preteklih predavanjih najdete na
+                \url{http://www.adj.si/MesecniSestanki/}
+
+        \end{minipage}\\
+    \end{tabular}
+  \end{center}
+  {\color{AdjBlue}\noindent\rule{\textwidth}{1mm}}\\
+\end{figure*}
+}
+
+\newcommand{\nina}{N.I.N.A.\@\xspace}
+
+\large
+
+\Naslov{Premostitev omejitev \nina za mestno astrofotografijo II.}
+
+V prejšnjem prispevku smo si ogledali pripomoček za lažje generiranje datotek \texttt{.hrz}, ki jih zna \nina \url{https://nighttime-imaging.eu/} uporabiti kot spodnjo mejo za začetek in konec snemanja.
+
+V {\em Advanced Sequencer} je to moč doseči z {\em Utility: Wait until Above horizon}, ki počaka da je objekt dovolj visoko, preden dovoli nadaljevanje, ter z {\em Loop Condition: Loop while Altitude Above Horizon}, ki prekine izvajanje zanke, ko objekt pade pod horizont.
+
+Zaradi predpostavke, da je pogled navzgor neoviran, pa ne obstaja podoben mehanizem za kontrolo višine v tej smeri.
+
+\Podnaslov{Vtičnik za kontrolo višine}
+
+\nina omogoča razširitev osnovnih funkcionalnosti aplikacije s pomočjo uporabe {\em plugin}-ov --- vtičnikov. Med že napisanimi nisem našel nobenega primernega, zato sem se odločil, da ga bom razvil sam.
+
+Vtičnik z navodili za prevajanje, ter inštalacijo vnaprej prevedene verzije, je na voljo na \url{https://github.com/JanKalin/AstroRepo/tree/main/Nina/Plugins/Ceiling}.
+
+Uporaba je preprosta. V zaporedje ukazov v oknu {\em Sequencer $\rightarrow$ Advanced Sequencer} se na primerno mesto med {\em Loop Conditions} doda pogoj {\em Altitude Below Ceiling}. Za uporabo je nujna izbira \path{.hrz}, datoteke v kateri je shranjena zgornja meja, npr., določena z \path{make_horizon.py}. Primer pravilno nastavljenega vtičnika in prikaza med delovanjem je na naslednji sliki. \includegraphics[width=\columnwidth]{sample.png}
+
+Vtičnik sproti ocenjuje čas in azimut dosega zgornje meje. Možen je tudi enkratni izpis opozorila preden teleskop doseže zgornjo mejo.
+
+\Podnaslov{``Vibe coding''}
+
+Stavek {\em ``sem se odločil, da ga bom razvil sam``} iz prejšnjega razdelka je zelo ohlapen opis dejanskega dogajanja. Vtičnike za \nina se namreč piše v programskem jeziku C\# z uporabo .NET knjižnic in WPF GUI okvirja, zame popolnoma nov način pisanja aplikacij. Po izkušnjah sodeč bi nedvomno prej ali slej napisal vtičnik sam, še manj dvoma pa je, da bi zato porabil tedne prostega časa. Zato se mi je zdel tale projekt kot naročen za preizkus t.i. ``vibe coding''-a, programiranja ``po občutku'' z uporabo generativne UI.
+
+Priznati moram, da so me rezultati globoko presunili. Po kakšnem popoldnevu in večeru debat in začetnega testiranja, najprej z Gemini, ki se je zaplezal, potem pa s ChatGPT, ki je prejšnje delo analiziral, kritiziral in dokončal, sem imel delujoč vtičnik {\em ne da bi sam napisal vrstico kode}. Po nekaj večerih testiranja v živo na nosilcu sem ga še prosil, da mi v vmesnik doda izpis pričakovanega časa dosega zgornje meje. Razen nekaj kozmetičnih popravkov je to verzija, ki je trenutno na GitHub.
+
+Če povzamem, z uporabo AI sem zagotovo skrajšal čas za ``razvoj'' vtičnika iz nekaj tednov na nekaj ur --- zmanjšanje za dva reda velikosti. Nedolgo nazaj znanstvena fantastika. Po tej izkušnji sem na podoben način ``razvil'' dve aplikaciji za Android, s podobnim prihrankom časa, podobno nejevero in spoznanjem, da smo na robu revolucije v razvoju aplikacij. Debata s ChatGPT je tukaj: \url{https://chatgpt.com/share/6aeb5246-df54-83eb-bed9-534466d0c678}
+
+\Podpis{Jan Kalin}
+
+\normalsize
+
+\LociloMedPrispevki
+
+
+
+
+\Naslov{Efemeride oktober 2026}{Ur\v{s}ka Pajer}
+
+\EfemerideZIT
+
+\begin{center}
+  \begin{tabular}{|c|r|r|r|r|c|}
+    \hline
+              & \mc{2}{c|}{Sonce} &  \mc{2}{c|}{Luna} &         \\ \hline
+       datum  &   vzhod &   zahod &   vzhod &   zahod & \v{c}as \\ \hline \hline
+       01.10. &   07:00 &   18:42 &   21:03 &   13:00 & CEST    \\
+       05.10. &   07:05 &   18:35 &   00:36 &   16:19 & CEST    \\
+       10.10. &   07:12 &   18:25 &   06:56 &   17:59 & CEST    \\
+       15.10. &   07:19 &   18:16 &   12:40 &   20:30 & CEST    \\
+       20.10. &   07:26 &   18:07 &   15:40 &   00:37 & CEST    \\
+       25.10. &   06:32 &   16:59 &   16:15 &   05:37 & CET     \\
+       30.10. &   06:40 &   16:51 &   20:07 &   11:59 & CET     \\
+    \hline
+  \end{tabular}
+\end{center}
+
+\noindent Planeti:
+\bl
+  \li {\bf Merkur} oktobra ni viden.
+  \li {\bf Venera} oktobra ni vidna.
+  \li {\bf Mars} na začetku meseca vzhaja okoli enih, konec meseca pa ob pol polnoči. Najdemo ga v ozvezdju Raka.
+  \li {\bf Jupiter} v ozvezdju Leva sprva vzhaja nekaj pred tretjo, konec meseca pa je na nebu kmalu po polnoči.
+  \li {\bf Saturn} je sprva viden vso noč, konec meseca pa zahaja okol pol petih. Nahaja se v ozvezdju Rib.
+  \li {\bf Uran} na začetku oktobra vzhaja okoli devetih, konec meseca pa je v ozvezdju Bika na nebu vso noč.
+\el
+
+Časi, podani za konec meseca, že upoštevajo premik ure.
+
+V noči s 24.\ na 25.\ oktober premaknemo kazalce za eno uro nazaj.
+
+
+\PodpisUrska
+
+\LociloMedPrispevki
+
+
+\vfill
+
+\CFP
+
+\vfill
+
+\smallskip
+
+\LociloMedPrispevki
+
+\smallskip
+
+\Kolofon
+
+\thispagestyle{empty}
+\end{sloppy}
+\end{document}
+
