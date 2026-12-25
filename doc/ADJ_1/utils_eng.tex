@@ -1,0 +1,100 @@
+\documentclass[11pt]{article}
+\usepackage[english]{babel}
+\usepackage{hyperref}
+\usepackage{siunitx}
+\usepackage{xspace}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{url}
+
+% !TeX spellcheck = en_US
+
+\newcommand{\nina}{N.I.N.A.\@\xspace}
+
+\title{Tools for Determining the Horizon and Accounting for the Upper Field-of-View Limit in Urban Astrophotography}
+\author{Jan Kalin $<$\href{mailto:jan.kalin@gmail.com}{jan.kalin@gmail.com}$>$}
+
+\begin{document}
+	
+	\maketitle
+	
+	\section{Introduction}
+	
+	This spring, I got into astrophotography. When watching YouTube videos and reading articles, things look fairly simple. However, as everyone probably realizes, it takes some time to get the hang of it. For this reason, I have done 99\% of my imaging so far from my home balcony. While this approach offers much greater comfort when gaining experience, it has two drawbacks.
+	
+	Significant light pollution is present in the city. To some extent, this can be mitigated by using narrowband filters, though the effects in the broadband range are almost impossible to avoid. I console myself with the thought that once I learn how to get reasonably good images from my balcony, images captured from dark-sky locations will be significantly better.
+	
+	The second problem is the limited field of view. Specifically, from my balcony, the sky is visible between azimuths \SI{33}{\degree} and \SI{208}{\degree}; the lower boundary consists of houses and trees, and—unlike imaging in an open field—there is also a rain gutter along the edge of the roof.
+	
+	To control the mount and camera, I use the \href{https://nighttime-imaging.eu/}{\nina} application, which supports the use of a \texttt{.hrz} file whose lines list (azimuth, altitude) pairs that \nina can display as a lower limit on its charts. However, there are two shortcomings.
+	
+	Determining (azimuth, altitude) pairs using an equatorial telescope mount is tedious, because changing either one requires adjustments in both right ascension and declination, sometimes in a counterintuitive combination. Even more annoying is that \nina has no built-in mechanism for limiting the upward view.
+	
+	To address these issues, I developed two tools, which are presented in this article.
+	
+	\section{Horizon Determination Tool}
+	
+	The Python script \path{make_horizon.py} helps determine the horizon by enabling control of an equatorial mount using horizontal coordinates.
+	
+	The script currently runs on Windows (just like \nina), though it could probably be adapted for Linux quite easily. Of course, a modern version of Python must be installed on the PC, along with the \texttt{win32com} Python package, which enables mount control. Last but not least, a camera must be mounted on the rig, connected to the PC, and running an application that displays a live view from the camera on the screen. Alternatively, a red-dot finder or another method of determining the mount's orientation can be used.
+	
+	The script operates in two modes. In the first mode, the script is called from the command line with two numerical arguments: azimuth and altitude. The script connects to the mount, turns off tracking, converts the coordinates into the equatorial system, and slews the mount in that direction. This is perhaps better suited for testing and initial mount alignment.
+	
+	The second mode is interactive, which is better suited for actually mapping the horizon. In this (default) mode, a prompt opens expecting commands terminated by pressing \texttt{<Enter>}. The commands are:
+	
+	\begin{description}[itemsep=0pt, labelindent=1em]
+		\item[$<$alt$>$ $<$az$>$:] Slew to these coordinates, e.g., \texttt{180 45}
+		\item[u/d:] Increase or decrease altitude by one step
+		\item[l/r:] Increase or decrease azimuth by one step
+		\item[U/D:] Increase or decrease altitude by five steps
+		\item[L/R:] Increase or decrease azimuth by five steps
+		\item[step $<$deg$>$:] Set the step size to \texttt{deg} degrees of arc (default is 2)
+		\item[$<$filename$>$:] Append the latest azimuth/altitude to the file \texttt{filename.hrz}
+		\item[q/quit:] Exit the program
+	\end{description}
+	
+	Determining the horizon becomes quite simple with this tool. Once finished, I also added a starting and ending pair to the file—(32, 90) and (209, 90)—one degree before and after the actual boundaries of the visible area. When you enable the horizon display under {\em Options $\rightarrow$ Astrometry $\rightarrow$ Custom horizon}, vertical lines appear on the chart in \nina that clearly define the visibility window of an object, e.g., M33.
+	
+	Similarly, the roof obstruction can be estimated by using the tool to determine the (azimuth, altitude) pairs for the rain gutter. Here, it helps to be slightly conservative and aim the telescope a few degrees below the gutter, since light reflections can ruin an image even before the gutter actually enters the frame.
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.45\textwidth]{floor.png} \hfill
+		\includegraphics[width=0.45\textwidth]{ceil.png}
+	\end{figure}
+	
+	This tool is available at \url{https://github.com/JanKalin/AstroRepo/tree/main/Python/horizon}
+	
+	\section{Accounting for the Upper Field-of-View Limit in \nina}
+	
+	Accounting for the lower limit (horizon) is built into \nina—for example, via the {\em Advanced Sequencer $\rightarrow$ Loop While Altitude Above Horizon} condition. Accounting for an upper limit (the roof), however, is not built in, as \nina assumes an unobstructed view of the sky above. Therefore, I developed a plugin to make this possible.
+	
+	The plugin is easily installed in \nina by creating a \path{Ceiling} folder inside \path{C:\Users\<USERNAME>\AppData\Local\NINA\Plugins\3.0.0} and copying the \path{Ceiling.dll} file into it. After restarting \nina, {\em Ceiling} will appear in the plugins list.
+	
+	Using it is just as straightforward. In the instruction sequence under {\em Sequencer $\rightarrow$ Advanced Sequencer}, add the {\em Altitude Above Ceiling Limit} condition to an appropriate spot under {\em Loop Conditions}. Proper operation of the plugin requires selecting a \path{.hrz} file containing the saved upper limit, e.g., one generated with \path{make_horizon.py}. An example of a properly configured plugin is shown in the figure below.
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=\textwidth]{example.png} 
+	\end{figure}
+	
+	During imaging, it continuously estimates the time at which the altitude will exceed the upper limit defined in the file. When that happens, execution of the current container stops, and a warning is displayed on the screen:
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.5\textwidth]{warning.png} 
+	\end{figure}
+	
+	This tool is available at \url{https://github.com/JanKalin/AstroRepo/tree/main/Nina/Plugins/Ceiling}. The root directory contains the full source code, which can be compiled with the \texttt{.NET 8} SDK, while the precompiled plugin file \path{Ceiling.dll} is located in \url{https://github.com/JanKalin/AstroRepo/tree/main/Nina/Plugins/Ceiling/bin/Release/net8.0-windows7.0}.
+	
+	\section{Testing}
+	
+	Both tools were created for personal use and are licensed under the GPL-3.0 license, which permits free use, distribution, modification,\ldots{} provided it is not for commercial purposes.
+	
+	Because both tools are very new, it is quite possible that they contain bugs that have not yet surfaced. Should anyone encounter an issue while using them, feedback is very welcome.
+	
+\end{document}
+```[cite: 1]
+
+*(Note: In the LaTeX preamble, `\usepackage[slovene]{babel}` and the spellcheck comment `sl_SL` were updated to `english` and `en_US` so the document compiles with English hyphenation and date formatting. Also note that in the source text under Section 4, GPL-3.0 is described as non-commercial; standard GPL-3.0 actually permits commercial use, though the translation faithfully preserves your original wording.)*
